@@ -66,16 +66,10 @@ impl TryFrom<ReductionMethod> for PanelReduction {
     }
 }
 
-/// Seurat-style module score over a gene panel.
+/// Mean of per-gene population z-scores across valid spatial bins.
 ///
-/// This is a deterministic implementation of the standard "signature / module
-/// score" used in single-cell and spatial transcriptomics (cf. Seurat's
-/// `AddModuleScore`, scanpy's `score_genes`): each gene is z-scored **across
-/// bins** (so genes contribute equally regardless of absolute expression), and
-/// the per-bin score is the mean of the panel's z-scores. This is the correct
-/// way to aggregate a biologically heterogeneous marker panel — unlike summing
-/// raw counts, which is dominated by the highest-expression gene and adds
-/// anti-correlated cell-type markers together.
+/// Each gene is centered and scaled within the supplied mask. The panel
+/// average includes zero contributions from constant genes.
 ///
 /// - `per_gene[g]` is the dense, per-bin expression vector for gene `g`
 ///   (already normalized, e.g. CPM + log1p). All vectors must have length `n`.
@@ -85,7 +79,7 @@ impl TryFrom<ReductionMethod> for PanelReduction {
 /// Statistics use f64 Welford accumulation in fixed gene/bin order — no parallel
 /// floating-point reduction — so the result is bitwise-reproducible. A gene with
 /// zero variance over valid bins contributes `0.0` (it carries no information).
-pub fn module_score(per_gene: &[&[f32]], valid: &[bool]) -> Result<Vec<f32>, FieldError> {
+pub fn mean_zscore(per_gene: &[&[f32]], valid: &[bool]) -> Result<Vec<f32>, FieldError> {
     if per_gene.is_empty() {
         return Err(FieldError::InvalidValues);
     }
@@ -142,6 +136,9 @@ pub fn module_score(per_gene: &[&[f32]], valid: &[bool]) -> Result<Vec<f32>, Fie
     }
     Ok(out)
 }
+
+/// Backwards-compatible name for [`mean_zscore`].
+pub use mean_zscore as module_score;
 
 #[cfg(test)]
 mod module_score_tests {
