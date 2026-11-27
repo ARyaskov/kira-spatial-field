@@ -21,7 +21,7 @@ fn compute_creation_hash(
 
     for gene_id in source_genes {
         hasher.update(gene_id.as_bytes());
-        hasher.update([b'\n']);
+        hasher.update(b"\n");
     }
 
     hasher.update([reduction_method.discriminant()]);

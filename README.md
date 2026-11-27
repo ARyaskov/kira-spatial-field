@@ -34,8 +34,7 @@
 
 ## Compatibility
 
-- **MSRV:** Rust 1.95 (Edition 2024). The crate uses let-chains and other
-  recent stable surface; older toolchains will refuse to compile.
+- **MSRV:** Rust 1.100 (Edition 2024).
 - The crate uses `#![deny(unsafe_code)]`. The only modules that opt back
   in (via `#[allow(unsafe_code)]`) are the gated `simd::avx2` /
   `simd::neon` intrinsics. Every other module is unsafe-free.
